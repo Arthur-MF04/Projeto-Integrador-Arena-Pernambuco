@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Pernambuco - Ingressos</title>
+    
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <header>
+    <h2>Arena Pernambuco</h2>
+        <nav>
+            <a href="/">Catálogo</a>
+            <a th:href="@{/validacao}">Validar Ingressos</a>
+            <a href="/meus-ingressos">Meus Ingressos</a>
+            <a th:href="@{/relatorios}">Relatórios</a> 
+            <a th:href="@{/novo-evento}">Cadastrar Evento</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1 class="page-title">Programação da Arena</h1>
+        <p class="page-subtitle">Confira nossos próximos eventos e garanta seu ingresso!</p>
+
+        <div class="filtros">
+            <button class="btn-filtro ativo" onclick="filtrarEventos('Todos', this)">Todos</button>
+            <button class="btn-filtro" onclick="filtrarEventos('Esporte', this)">Esportes</button>
+            <button class="btn-filtro" onclick="filtrarEventos('Shows', this)">Shows</button>
+            <button class="btn-filtro" onclick="filtrarEventos('Cultura', this)">Cultura</button>
+            <button class="btn-filtro" onclick="filtrarEventos('Filme', this)">Filmes</button> 
+        </div>
+
+        <div th:if="${#lists.isEmpty(eventos)}" class="empty-state">
+            <h3>Nenhum evento programado para os próximos dias.</h3>
+            <p>Estamos preparando novidades! Volte em breve.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(eventos)}" class="event-grid">
+            
+            <div class="event-card" th:each="evento : ${eventos}">
+                
+                <div>
+                    <span class="event-categoria" th:text="${evento.categoria}">Esporte</span>
+                    
+                    <h3 class="event-title" th:text="${evento.nome}">Jogo: Náutico x Sport</h3>
+                    <p class="event-date">📅 <span th:text="${#temporals.format(evento.data, 'dd/MM/yyyy HH:mm')}">15/05/2026 16:00</span></p>
+                </div>
+
+                <div>
+                    <div th:if="${evento.data.isBefore(#temporals.createNow())}" 
+                        style="background-color: #9e9e9e; color: white; text-align: center; padding: 10px; border-radius: 6px; font-weight: bold; margin-bottom: 10px;">
+                        ⚠️ Inscrições Encerradas
+                    </div>
+
+                    <a th:if="${evento.data.isAfter(#temporals.createNow()) and evento.capacidadeDisponivel > 0}" 
+                        th:href="@{/eventos/{id}/reservar(id=${evento.id})}" 
+                        class="btn-reservar">
+                        Reservar
+                    </a>
+
+                    <div th:if="${evento.data.isAfter(#temporals.createNow()) and evento.capacidadeDisponivel <= 0}" 
+                            class="btn-esgotado">
+                        Esgotado
+                    </div>
+
+                    <a th:href="@{/dashboard/{id}(id=${evento.id})}" 
+                        style="display: block; text-align: center; margin-top: 10px; color: #1565c0; font-weight: bold; text-decoration: none; font-size: 0.9rem;">
+                        📊 Ver Dashboard
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script th:src="@{/js/filtros.js}"></script>
+
+</body>
+</html>
